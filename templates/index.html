@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Publisher</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar Navigation (Premium feel) -->
+        <aside class="app-sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <span class="gcp-bar yellow"></span>
+                    <span class="gcp-bar blue"></span>
+                    <span class="gcp-bar red"></span>
+                </div>
+                <h2>BQ Release Notes</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" id="nav-all">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    All Updates
+                </button>
+                <button class="nav-item" id="nav-features">
+                    <span class="badge-dot green"></span>
+                    Features
+                </button>
+                <button class="nav-item" id="nav-issues">
+                    <span class="badge-dot red"></span>
+                    Issues
+                </button>
+                <button class="nav-item" id="nav-changes">
+                    <span class="badge-dot purple"></span>
+                    Changes
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="info-card">
+                    <p class="title">Feed Status</p>
+                    <p class="subtitle" id="feed-status-text">Connected</p>
+                    <div class="pulse-indicator"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Header bar -->
+            <header class="app-header">
+                <div class="header-search">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search release notes (e.g. Gemini, SQL, query)..." aria-label="Search release notes">
+                </div>
+                
+                <div class="header-actions">
+                    <button id="btn-refresh" class="btn btn-primary" aria-label="Refresh notes">
+                        <svg class="icon-refresh" id="refresh-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        Refresh Feed
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Stats panel -->
+            <section class="dashboard-stats" id="dashboard-stats">
+                <div class="stat-card">
+                    <p class="stat-label">Total Releases</p>
+                    <h3 class="stat-value" id="stat-total-releases">-</h3>
+                    <span class="stat-desc">Unique entry dates</span>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Features</p>
+                    <h3 class="stat-value text-green" id="stat-features">-</h3>
+                    <span class="stat-desc">New enhancements</span>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Issues & Restores</p>
+                    <h3 class="stat-value text-red" id="stat-issues">-</h3>
+                    <span class="stat-desc">Known issues & hotfixes</span>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Other Updates</p>
+                    <h3 class="stat-value text-purple" id="stat-others">-</h3>
+                    <span class="stat-desc">Deprecations & changes</span>
+                </div>
+            </section>
+
+            <!-- Content Area -->
+            <div class="content-scrollable">
+                <!-- Active Filters bar -->
+                <div class="active-filters" id="active-filters-bar" style="display: none;">
+                    <span class="filter-label">Active Filter:</span>
+                    <span class="filter-badge" id="active-filter-badge">
+                        <span id="active-filter-text">Search: query</span>
+                        <button id="btn-clear-filters" aria-label="Clear active filters">&times;</button>
+                    </span>
+                </div>
+
+                <!-- Loader View -->
+                <div class="loader-view" id="loader-view">
+                    <div class="glitch-spinner"></div>
+                    <p>Fetching the latest BigQuery release notes...</p>
+                </div>
+
+                <!-- Error View -->
+                <div class="error-view" id="error-view" style="display: none;">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Failed to Load Feed</h3>
+                    <p id="error-message">Could not fetch release notes. The endpoint might be temporarily unavailable.</p>
+                    <button class="btn btn-secondary" id="btn-retry">Retry Fetching</button>
+                </div>
+
+                <!-- Empty State View -->
+                <div class="empty-state-view" id="empty-state-view" style="display: none;">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No Release Notes Found</h3>
+                    <p>Try refining your search terms or filter categories.</p>
+                </div>
+
+                <!-- Timeline / List container -->
+                <section class="timeline-container" id="timeline-container" style="display: none;">
+                    <!-- Dynamically populated release groups -->
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter Composer Modal (Premium Share Drawer/Modal) -->
+    <div class="modal-backdrop" id="tweet-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-header-title">
+                    <svg viewBox="0 0 24 24" class="x-logo-icon">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <h3>Draft X / Tweet</h3>
+                </div>
+                <button class="btn-close-modal" id="btn-close-tweet-modal" aria-label="Close modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="update-preview-box">
+                    <span class="preview-tag" id="tweet-preview-tag">Feature</span>
+                    <p class="preview-date" id="tweet-preview-date">June 15, 2026</p>
+                    <p class="preview-text" id="tweet-preview-text">Lorem ipsum dolor sit amet...</p>
+                </div>
+
+                <div class="composer-area">
+                    <label for="tweet-textarea" class="composer-label">Customise your post text:</label>
+                    <textarea id="tweet-textarea" rows="6" placeholder="What's happening?"></textarea>
+                    
+                    <div class="composer-stats">
+                        <span id="char-counter" class="char-counter">0 / 280</span>
+                        <span id="char-warning" class="char-warning" style="display: none;">⚠️ Exceeds character limit</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-tweet">Cancel</button>
+                <button class="btn btn-tweet" id="btn-publish-tweet">
+                    <svg viewBox="0 0 24 24" class="btn-icon">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    Post to X
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
